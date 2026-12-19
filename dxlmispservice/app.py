@@ -232,7 +232,10 @@ class MispService(Application):
                 self._GENERAL_API_KEY_CONFIG_PROP,
                 raise_exception_if_missing=True
             )
-            api_url = "https://{}:{}".format(host, api_port)
+            formatted_host = "[{}]".format(host) \
+                if isinstance(host, str) and ":" in host and not host.startswith("[") \
+                else host
+            api_url = "https://{}:{}".format(formatted_host, api_port)
 
             verify_certificate = self._get_setting_from_config(
                 self._GENERAL_CONFIG_SECTION,
@@ -314,7 +317,10 @@ class MispService(Application):
         """
 
         socket = context.socket(socket_type)
-        base_socket_url = "tcp://{}".format(host)
+        formatted_host = "[{}]".format(host) \
+            if isinstance(host, str) and ":" in host and not host.startswith("[") \
+            else host
+        base_socket_url = "tcp://{}".format(formatted_host)
 
         if port:
             socket_url = "{}:{}".format(base_socket_url, port)
@@ -394,7 +400,12 @@ class MispService(Application):
                 socks = {}
             if self._zeromq_misp_sub_socket in socks and \
                     socks[self._zeromq_misp_sub_socket] == zmq.POLLIN:
-                message = self._zeromq_misp_sub_socket.recv_string()
+                try:
+                    message = self._zeromq_misp_sub_socket.recv_string()
+                except UnicodeDecodeError:
+                    logger.warning(
+                        "Ignoring ZeroMQ notification with invalid UTF-8 payload")
+                    continue
                 topic, _, payload = message.partition(" ")
                 logger.debug("Received notification for %s", topic)
 

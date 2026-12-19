@@ -9,7 +9,7 @@ from dxlclient.message import ErrorResponse, Response
 # Configure local logger
 logger = logging.getLogger(__name__)
 
-_CONTROLLER_PATTERN = re.compile(r"^[A-Za-z0-9_-]+$")
+_CONTROLLER_PATTERN = re.compile(r"\A[A-Za-z0-9_-]+\Z")
 
 
 class MispServiceRequestCallback(RequestCallback):

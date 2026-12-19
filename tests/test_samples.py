@@ -418,7 +418,7 @@ class Sample(unittest.TestCase):
         app._dxl_client = MagicMock()
         cb = MispServiceRequestCallback(app, app._api_client.search)
 
-        for bad_controller in ["../admin", "events/delete", "events..test", ""]:
+        for bad_controller in ["../admin", "events/delete", "events..test", "", "events\n"]:
             req = Request("/opendxl-misp/service/misp-api/search")
             req.payload = json.dumps({"controller": bad_controller}).encode("utf-8")
             cb.on_request(req)
